@@ -6,7 +6,8 @@ regions. The lines follow the wall **faces**, not their centre lines, so Space
 areas come out measured to the finish faces.
 
 Product copy for the website and the Autodesk App Store listing lives in
-[`docs/product-copy.md`](docs/product-copy.md).
+[`docs/product-facts.md`](docs/product-facts.md), and the App Store
+submission derived from it in [`docs/appstore-listing.md`](docs/appstore-listing.md).
 
 | | |
 |---|---|
@@ -50,7 +51,8 @@ SpaceSeparator/
 ├── Directory.Build.props     pulls in ..\_branding (the shared brand engine)
 ├── Directory.Build.targets
 ├── version.json              single source of truth for the version
-├── docs/product-copy.md      website / App Store copy
+├── docs/product-facts.md     source of truth for all product copy
+├── docs/appstore-listing.md  App Store fields, derived from it
 ├── Installer/                WiX v3 MSI, one .addin manifest per Revit version
 └── SpaceSeparator/
     ├── App.cs                IExternalApplication — ribbon
