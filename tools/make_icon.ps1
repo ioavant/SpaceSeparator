@@ -10,10 +10,13 @@ $OutDir = $args[0]
 if (-not $OutDir) { throw "usage: make_icon.ps1 <output folder>" }
 
 # House palette, as used by the other add-ins' artwork and the WPF accent brush.
+# The poche is a mid grey rather than near-black: it reads as a wall hatch, and it
+# holds up on both the light and the dark Revit ribbon. Lighter than this and the
+# 16 px version loses its shape against a light ribbon.
 $Magenta = [System.Drawing.Color]::FromArgb(255, 0xFF, 0x18, 0xA6)
 $Violet  = [System.Drawing.Color]::FromArgb(255, 0x8A, 0x1F, 0xD0)
 $Blue    = [System.Drawing.Color]::FromArgb(255, 0x2B, 0x3C, 0xE8)
-$Poche   = [System.Drawing.Color]::FromArgb(255, 0x23, 0x23, 0x2B)
+$Poche   = [System.Drawing.Color]::FromArgb(255, 0x6E, 0x6E, 0x7A)
 
 # The wall, clockwise from the top of the vertical arm. Two arms ten units
 # thick meeting at a corner — a room corner as a plan reads it.
