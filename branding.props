@@ -1,0 +1,83 @@
+<Project>
+
+  <!--
+    Space Separator — product side of the branding configuration.
+
+    What a BRAND is (ribbon tab, About button, help URL, installer artwork,
+    update policy) lives in ..\_branding\<Brand>\brand.props and is shared by
+    every add-in. This file only describes THIS product, plus the handful of
+    values that legitimately differ per brand for it.
+
+    Switch brands with:  dotnet build -p:Brand=Tes     (or -p:Brand=Vixeldorf)
+  -->
+
+  <PropertyGroup>
+    <BrandProduct>SpaceSeparator</BrandProduct>
+    <BrandProductDisplayName>Space Separator</BrandProductDisplayName>
+    <BrandProductDescription>Traces wall outlines with MEP space separation lines for Autodesk Revit</BrandProductDescription>
+
+    <!-- Namespace the generated Brand class is emitted into. -->
+    <BrandInfoNamespace>SpaceSeparator</BrandInfoNamespace>
+    <!-- IExternalApplication class the .addin manifests point at. -->
+    <BrandAppClassName>SpaceSeparator.App</BrandAppClassName>
+
+    <BrandSupportedRevitVersions>2022;2023;2024;2025;2026;2027</BrandSupportedRevitVersions>
+    <!-- Revit 2025+ load the net8.0-windows assembly; 2022-2024 keep net48. -->
+    <BrandNet8MinRevitVersion>2025</BrandNet8MinRevitVersion>
+
+    <!-- The add-in project folder; the engine derives the built DLL path from it.
+         The file name is brand-dependent (SpaceSeparator.dll /
+         SpaceSeparator.TES.dll), so it is not spelled out here. -->
+    <BrandProjectDir>$(MSBuildThisFileDirectory)SpaceSeparator\</BrandProjectDir>
+
+    <!-- Auto-generated per install location, so each brand gets its own. -->
+    <BrandCoreFilesGuid>*</BrandCoreFilesGuid>
+  </PropertyGroup>
+
+  <!-- ================================================================= -->
+  <!-- Vixeldorf — the public product build. First release, so every GUID -->
+  <!-- here is fresh. Once an MSI has shipped, UpgradeCode and AddInId    -->
+  <!-- must never change: the first is what makes a new MSI upgrade an    -->
+  <!-- installed copy instead of installing beside it, the second is how  -->
+  <!-- Revit identifies the add-in.                                       -->
+  <!-- ================================================================= -->
+  <PropertyGroup Condition=" '$(Brand)' == 'Vixeldorf' ">
+    <!-- Vixeldorf products each get their own panel on the shared tab. -->
+    <BrandRibbonPanel>Space Separator</BrandRibbonPanel>
+
+    <BrandUpgradeCode>A27E575C-C42B-43D9-ACF4-3B8B4375D26D</BrandUpgradeCode>
+    <BrandAddInId>FC486D4C-87D1-4A2C-B5CB-F3A5437C70E6</BrandAddInId>
+  </PropertyGroup>
+
+  <ItemGroup Condition=" '$(Brand)' == 'Vixeldorf' ">
+    <BrandAddinComponent Include="2022"><Guid>7605F58E-AF79-45B9-B2B9-9AEE3F33F358</Guid></BrandAddinComponent>
+    <BrandAddinComponent Include="2023"><Guid>56EED334-7AEC-46A6-A853-442D62C6E9A9</Guid></BrandAddinComponent>
+    <BrandAddinComponent Include="2024"><Guid>502A82D6-DD92-4B02-8F82-8A0A2FA677C4</Guid></BrandAddinComponent>
+    <BrandAddinComponent Include="2025"><Guid>FE585324-E54A-470C-BB57-0EDB5E3F8291</Guid></BrandAddinComponent>
+    <BrandAddinComponent Include="2026"><Guid>DC9A1C10-07A2-40FF-9BF0-C2038FCA4179</Guid></BrandAddinComponent>
+    <BrandAddinComponent Include="2027"><Guid>0946DB5D-313D-4C88-9D06-216BCF7245EE</Guid></BrandAddinComponent>
+  </ItemGroup>
+
+  <!-- ================================================================= -->
+  <!-- TES — the in-house build. Its own GUID set, never shared with the  -->
+  <!-- Vixeldorf one, so both MSIs install side by side instead of        -->
+  <!-- upgrading over each other.                                        -->
+  <!-- ================================================================= -->
+  <PropertyGroup Condition=" '$(Brand)' == 'Tes' ">
+    <!-- All TES add-ins share one "Tools" panel on the TES tab. -->
+    <BrandRibbonPanel>Tools</BrandRibbonPanel>
+
+    <BrandUpgradeCode>78E092C6-3B22-4E20-9C30-6BBC50640757</BrandUpgradeCode>
+    <BrandAddInId>E92DC93E-6402-4685-AF7C-FC82BE34E0EA</BrandAddInId>
+  </PropertyGroup>
+
+  <ItemGroup Condition=" '$(Brand)' == 'Tes' ">
+    <BrandAddinComponent Include="2022"><Guid>6ACECB33-BC67-4B85-87CB-BB485D5C2190</Guid></BrandAddinComponent>
+    <BrandAddinComponent Include="2023"><Guid>CC5EC175-4C3B-4A18-BBC6-3B2EFB0C8022</Guid></BrandAddinComponent>
+    <BrandAddinComponent Include="2024"><Guid>A4638995-688D-43B8-A4AF-E89C8605B06A</Guid></BrandAddinComponent>
+    <BrandAddinComponent Include="2025"><Guid>D32F1CD6-B6AB-4B7F-8EDF-683A01C6E4B6</Guid></BrandAddinComponent>
+    <BrandAddinComponent Include="2026"><Guid>4D1AA906-2B1B-4128-B812-2524F51EE4DA</Guid></BrandAddinComponent>
+    <BrandAddinComponent Include="2027"><Guid>ABCF6BE9-8278-4B33-B3D7-CA8D5BF8F8E4</Guid></BrandAddinComponent>
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,305 @@
+<Window x:Class="SpaceSeparator.UI.SpaceSeparatorWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:ClassModifier="internal"
+        Title="Space Separator"
+        Width="440" SizeToContent="Height"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False"
+        UseLayoutRounding="True"
+        TextOptions.TextFormattingMode="Display"
+        Background="#FFF6F6F8"
+        Closed="OnWindowClosed">
+
+  <Window.Resources>
+    <Style TargetType="TextBlock">
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <Style x:Key="Hint" TargetType="TextBlock">
+      <Setter Property="Foreground" Value="#FF6B6B76" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <Style x:Key="Field" TargetType="TextBlock">
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="Margin" Value="0,0,8,0" />
+    </Style>
+
+    <Style TargetType="GroupBox">
+      <Setter Property="Margin" Value="0,0,0,10" />
+      <Setter Property="Padding" Value="8,6,8,8" />
+    </Style>
+
+    <Style TargetType="CheckBox">
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="Margin" Value="0,3,0,3" />
+    </Style>
+
+    <Style TargetType="RadioButton">
+      <Setter Property="Margin" Value="0,3,0,3" />
+    </Style>
+
+    <!-- Numeric entry. WPF has no spinner and this add-in deliberately ships no
+         second assembly, so input is filtered as it is typed and clamped when
+         focus leaves the box. -->
+    <Style x:Key="Number" TargetType="TextBox">
+      <Setter Property="Width" Value="64" />
+      <Setter Property="HorizontalContentAlignment" Value="Right" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="Padding" Value="3,2" />
+    </Style>
+
+    <!-- A drop-down whose rows are check boxes.
+
+         The ComboBoxItem is retemplated down to the check box itself, which is
+         what keeps the list open while rows are ticked: the check box handles the
+         mouse event, so ComboBoxItem never sees it, never selects itself and
+         never closes the drop-down. Nothing is ever selected, so the closed box
+         shows a summary written into Text instead. -->
+    <Style x:Key="CheckCombo" TargetType="ComboBox">
+      <Setter Property="IsEditable" Value="True" />
+      <Setter Property="IsReadOnly" Value="True" />
+      <Setter Property="MaxDropDownHeight" Value="340" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="ItemContainerStyle">
+        <Setter.Value>
+          <Style TargetType="ComboBoxItem">
+            <Setter Property="Template">
+              <Setter.Value>
+                <ControlTemplate TargetType="ComboBoxItem">
+                  <CheckBox Margin="6,3" Focusable="True"
+                            IsChecked="{Binding IsChecked, Mode=TwoWay}"
+                            Content="{Binding Label}"
+                            ToolTip="{Binding Detail}" />
+                </ControlTemplate>
+              </Setter.Value>
+            </Setter>
+          </Style>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <!-- The accent the other Vixeldorf add-ins use for the one button that
+         commits work. -->
+    <LinearGradientBrush x:Key="Accent" StartPoint="1,1" EndPoint="0,0">
+      <GradientStop Color="#1F39CA" Offset="0" />
+      <GradientStop Color="#FF11AD" Offset="1" />
+    </LinearGradientBrush>
+
+    <Style TargetType="Button">
+      <Setter Property="Padding" Value="12,5" />
+      <Setter Property="MinWidth" Value="84" />
+      <Setter Property="Margin" Value="6,0,0,0" />
+    </Style>
+
+    <Style x:Key="AccentButton" TargetType="Button">
+      <Setter Property="Foreground" Value="White" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Padding" Value="16,6" />
+      <Setter Property="MinWidth" Value="110" />
+      <Setter Property="Margin" Value="6,0,0,0" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="Background" Value="{StaticResource Accent}" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="Chrome" CornerRadius="4" SnapsToDevicePixels="True"
+                    Background="{TemplateBinding Background}"
+                    Padding="{TemplateBinding Padding}">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Chrome" Property="Opacity" Value="0.88" />
+              </Trigger>
+              <Trigger Property="IsPressed" Value="True">
+                <Setter TargetName="Chrome" Property="Opacity" Value="0.74" />
+              </Trigger>
+              <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="Chrome" Property="Opacity" Value="0.40" />
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+  </Window.Resources>
+
+  <DockPanel>
+
+    <!-- Update notice. Collapsed unless a newer version is published; clicking it
+         opens the download page in the browser. Nothing is ever downloaded or
+         installed on the user's behalf. -->
+    <Border x:Name="UpdateBanner" DockPanel.Dock="Top" Visibility="Collapsed"
+            Background="#FFF4E0CC" BorderBrush="#FFE0B080" BorderThickness="0,0,0,1"
+            Padding="14,8" Cursor="Hand" MouseLeftButtonUp="OnUpdateBannerClick">
+      <TextBlock x:Name="UpdateBannerText" TextWrapping="Wrap" Foreground="#FF6B4000" />
+    </Border>
+
+    <!-- Header: the brand wordmark, as in the other add-in windows. -->
+    <Border x:Name="HeaderBorder" DockPanel.Dock="Top" Background="White"
+            BorderBrush="#E3E3E9" BorderThickness="0,0,0,1" Padding="14,10">
+      <Image x:Name="LogoImage" Height="22" Stretch="Uniform"
+             HorizontalAlignment="Left" />
+    </Border>
+
+    <!-- Footer: status line and the buttons. -->
+    <Border DockPanel.Dock="Bottom" Background="White"
+            BorderBrush="#E3E3E9" BorderThickness="0,1,0,0" Padding="14,10">
+      <StackPanel>
+        <TextBlock x:Name="StatusText" Style="{StaticResource Hint}"
+                   MinHeight="32" VerticalAlignment="Top" />
+        <DockPanel Margin="0,8,0,0">
+          <Button x:Name="OpenLogButton" Content="Open Log" Margin="0"
+                  DockPanel.Dock="Left" Click="OnOpenLog"
+                  ToolTip="Open the diagnostic log of this session: every wall, every grille, every verdict." />
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button x:Name="CloseButton" Content="Close" IsCancel="True" Click="OnClose" />
+            <Button x:Name="TraceButton" Content="Trace Walls"
+                    Style="{StaticResource AccentButton}" Click="OnTraceWalls" />
+          </StackPanel>
+        </DockPanel>
+      </StackPanel>
+    </Border>
+
+    <StackPanel Margin="14,12,14,12">
+
+      <GroupBox Header="Context">
+        <StackPanel>
+          <TextBlock x:Name="ContextModel" Style="{StaticResource Hint}" />
+          <TextBlock x:Name="ContextView" Style="{StaticResource Hint}" />
+          <TextBlock x:Name="ContextLevel" Style="{StaticResource Hint}" />
+          <TextBlock x:Name="ContextRange" Style="{StaticResource Hint}" />
+          <TextBlock x:Name="ContextScope" Style="{StaticResource Hint}" />
+        </StackPanel>
+      </GroupBox>
+
+      <GroupBox Header="Walls">
+        <StackPanel>
+          <CheckBox x:Name="HostWallsCheck" Content="Walls in this model"
+                    Checked="OnSettingChanged" Unchecked="OnSettingChanged" />
+
+          <Grid Margin="0,4,0,2">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="128" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Column="0" Text="Linked models" Style="{StaticResource Field}" />
+            <ComboBox Grid.Column="1" x:Name="LinksCombo" Style="{StaticResource CheckCombo}"
+                      PreviewMouseLeftButtonDown="OnCheckComboMouseDown"
+                      DropDownClosed="OnCheckComboClosed"
+                      ToolTip="Which linked models the walls are traced from. Unticking all of them traces this model only." />
+          </Grid>
+
+          <CheckBox x:Name="RoomBoundingCheck" Content="Room bounding walls only"
+                    Checked="OnSettingChanged" Unchecked="OnSettingChanged" />
+
+          <Grid Margin="0,4,0,0">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="128" />
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Column="0" Text="Minimum wall height" Style="{StaticResource Field}" />
+            <TextBox Grid.Column="1" x:Name="MinHeightBox" Style="{StaticResource Number}"
+                     PreviewTextInput="OnNumericInput" LostFocus="OnNumericLostFocus" />
+            <TextBlock Grid.Column="2" Text="mm" Margin="6,0,0,0"
+                       Style="{StaticResource Hint}" />
+          </Grid>
+        </StackPanel>
+      </GroupBox>
+
+      <GroupBox Header="Transfer grilles">
+        <StackPanel>
+          <CheckBox x:Name="CutGrillesCheck" Content="Cut openings at transfer grilles"
+                    Checked="OnGrilleToggle" Unchecked="OnGrilleToggle" />
+
+          <Grid Margin="0,4,0,2">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="128" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Column="0" x:Name="FamiliesLabel" Text="Families"
+                       Style="{StaticResource Field}" />
+            <ComboBox Grid.Column="1" x:Name="FamiliesCombo" Style="{StaticResource CheckCombo}"
+                      PreviewMouseLeftButtonDown="OnCheckComboMouseDown"
+                      DropDownOpened="OnFamiliesDropDownOpened"
+                      DropDownClosed="OnCheckComboClosed"
+                      ToolTip="Families placed in this model and in the chosen links. The tick is remembered for the next time." />
+          </Grid>
+
+          <Grid Margin="0,4,0,0">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="128" />
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Column="0" x:Name="GrilleWidthLabel" Text="Opening width"
+                       Style="{StaticResource Field}" />
+            <TextBox Grid.Column="1" x:Name="GrilleWidthBox" Style="{StaticResource Number}"
+                     PreviewTextInput="OnNumericInput" LostFocus="OnNumericLostFocus" />
+            <TextBlock Grid.Column="2" Text="mm" Margin="6,0,0,0" Style="{StaticResource Hint}" />
+          </Grid>
+
+          <Grid Margin="0,4,0,0">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="128" />
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Column="0" x:Name="GrilleToleranceLabel" Text="Snap tolerance"
+                       Style="{StaticResource Field}" />
+            <TextBox Grid.Column="1" x:Name="GrilleToleranceBox" Style="{StaticResource Number}"
+                     PreviewTextInput="OnNumericInput" LostFocus="OnNumericLostFocus" />
+            <TextBlock Grid.Column="2" Text="mm" Margin="6,0,0,0" Style="{StaticResource Hint}" />
+          </Grid>
+        </StackPanel>
+      </GroupBox>
+
+      <GroupBox Header="Existing separation lines">
+        <StackPanel>
+          <RadioButton x:Name="ModeUpdate" GroupName="Mode"
+                       Content="Update: keep edited, pinned and deleted lines" />
+          <RadioButton x:Name="ModeRebuild" GroupName="Mode"
+                       Content="Rebuild all: reset the edit journal (pinned lines still survive)" />
+
+          <CheckBox x:Name="HighlightCheck" Margin="0,8,0,2"
+                    Content="Highlight lines by origin"
+                    Checked="OnHighlightChanged" Unchecked="OnHighlightChanged" />
+
+          <Grid Margin="20,2,0,0">
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <Rectangle Grid.Row="0" Grid.Column="0" x:Name="SwatchPlugin"
+                       Width="12" Height="12" Margin="0,0,8,0" />
+            <TextBlock Grid.Row="0" Grid.Column="1" x:Name="LegendPlugin" />
+
+            <Rectangle Grid.Row="1" Grid.Column="0" x:Name="SwatchModified"
+                       Width="12" Height="12" Margin="0,3,8,0" />
+            <TextBlock Grid.Row="1" Grid.Column="1" x:Name="LegendModified" />
+
+            <Rectangle Grid.Row="2" Grid.Column="0" x:Name="SwatchUser"
+                       Width="12" Height="12" Margin="0,3,8,0" />
+            <TextBlock Grid.Row="2" Grid.Column="1" x:Name="LegendUser" />
+
+            <Rectangle Grid.Row="3" Grid.Column="0" x:Name="SwatchPinned"
+                       Width="12" Height="12" Margin="0,3,8,0" />
+            <TextBlock Grid.Row="3" Grid.Column="1" x:Name="LegendPinned" />
+          </Grid>
+        </StackPanel>
+      </GroupBox>
+
+    </StackPanel>
+  </DockPanel>
+</Window>
