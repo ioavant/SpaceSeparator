@@ -49,21 +49,15 @@ namespace SpaceSeparator
                     "finish faces. Transfer grilles can cut a gap in the outline, and " +
                     "lines you have edited, pinned or deleted are left alone on the " +
                     "next run.",
-                LargeImage = LoadImage("spaceseparator_32.png") ?? LoadImage("web_icon.png")
+                LargeImage = LoadImage("spaceseparator_32.png"),
+                Image = LoadImage("spaceseparator_16.png")
             };
             traceButton.SetContextualHelp(help);
             panel.AddItem(traceButton);
 
-            var colorizeButton = new PushButtonData(
-                "SpaceSeparatorColorizeBtn", "Colour\nLines",
-                assemblyPath, "SpaceSeparator.Commands.ColorizeCommand")
-            {
-                ToolTip = "Colour the space separation lines of the active plan by " +
-                          "origin: built by the plugin, edited, drawn by hand, pinned.",
-                LargeImage = LoadImage("spaceseparator_colour_32.png") ?? LoadImage("web_icon.png")
-            };
-            colorizeButton.SetContextualHelp(help);
-            panel.AddItem(colorizeButton);
+            // Colouring the lines by origin is a checkbox in the window itself,
+            // where the legend and the counts are — it never needed a button of
+            // its own on the ribbon.
 
             AddAboutButton(application, tab, assemblyPath, help);
 

@@ -1,5 +1,5 @@
 {
-  "version": "1.0.0",
+  "version": "1.0.1",
   "downloadUrl": "https://github.com/ioavant/SpaceSeparator/releases/latest/download/SpaceSeparatorSetup.msi",
-  "releaseNotes": "First public release"
+  "releaseNotes": "Product icon on the ribbon; colouring moved into the window"
 }

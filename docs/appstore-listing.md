@@ -1,4 +1,4 @@
-# Space Separator — Autodesk App Store listing (Vixeldorf build, v1.0.0)
+# Space Separator — Autodesk App Store listing (Vixeldorf build, v1.0.1)
 
 Derived from `product-facts.md`; change facts there first. Character limits are
 Autodesk's hard cutoffs — counts are noted per field.
@@ -51,9 +51,9 @@ Revit 2022 - 2027.
 
 ## App Version
 
-**Version Number:** 1.0.0
+**Version Number:** 1.0.1
 
-**Version Description:** First release. Traces the walls visible on a plan view with MEP space separation lines that follow the wall faces, from the active model and from the linked models you choose. Door and window openings are sealed, while transfer-grille families cut a gap so Spaces flow through the wall. Lines you edited, deleted or pinned survive the next run, with a Rebuild all switch to reset that journal. Includes a colour overlay showing where each line on the view came from, and a diagnostic log naming the filter that accepted or rejected every wall and grille. Ships as two assemblies in one installer: .NET Framework for Revit 2022-2024 and .NET 8 for Revit 2025-2027.
+**Version Description:** First public release, with the ribbon icon and the colour overlay moved into the window (1.0.1). Traces the walls visible on a plan view with MEP space separation lines that follow the wall faces, from the active model and from the linked models you choose. Door and window openings are sealed, while transfer-grille families cut a gap so Spaces flow through the wall. Lines you edited, deleted or pinned survive the next run, with a Rebuild all switch to reset that journal. Includes a colour overlay showing where each line on the view came from, and a diagnostic log naming the filter that accepted or rejected every wall and grille. Ships as two assemblies in one installer: .NET Framework for Revit 2022-2024 and .NET 8 for Revit 2025-2027.
 
 ## General Usage Instructions
 

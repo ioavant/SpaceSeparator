@@ -19,7 +19,7 @@ each consumer styles this its own way.
 - **Name:** Space Separator
 - **Publisher:** Vixeldorf
 - **Category:** Revit add-in — MEP / HVAC, Space boundaries
-- **Current version:** 1.0.0
+- **Current version:** 1.0.1
 - **Platform:** Autodesk Revit 2022 through 2027 (Windows, 64-bit)
 - **Interface language:** English
 - **Website:** https://www.vixeldorf.com
@@ -80,7 +80,8 @@ survive.
 - Edits, deletions and pins survive the next run; **Rebuild all** resets that
   journal, pinned lines excepted
 - Colour overlay by origin — built by the plugin, edited, drawn by hand, pinned —
-  applied as view overrides, so switching it off leaves the drawing as it was
+  switched from the window and applied as view overrides, so turning it off leaves
+  the drawing as it was
 - Visibility judged the way the view judges it: view range, plan regions, the crop
   region, and a scope box selected before the run
 - Minimum wall height, so stubs and offcuts of the storey above stay out of the
@@ -162,6 +163,15 @@ where a Space measured to a wall centre line is the wrong area.
   nested links.
 
 ## Version history
+
+### 1.0.1
+
+- The ribbon carries the product's own icon: a wall junction in plan with the
+  separation line traced around it.
+- The separate **Colour Lines** ribbon button is gone. Colouring the lines by
+  origin is a checkbox in the window, next to the legend and the counts, which is
+  where it belonged.
+- A TES-branded build of the same add-in, installing alongside the Vixeldorf one.
 
 ### 1.0.0
 
