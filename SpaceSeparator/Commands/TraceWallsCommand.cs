@@ -58,6 +58,25 @@ namespace SpaceSeparator.Commands
             try
             {
                 var session = new TraceSession(commandData.Application, uiDoc, view, log);
+
+                // Walls selected: they say which storey, and the engineer draws how
+                // far across the plan to go. Asked here, before the window opens —
+                // nothing can be picked in Revit while a modal dialog is up.
+                if (session.WantsArea)
+                {
+                    AreaPick pick = AreaPicker.Ask(uiDoc, session.SelectedWalls,
+                        session.SelectionBandMin, session.SelectionBandMax);
+
+                    if (pick.Choice == AreaChoice.Cancelled)
+                    {
+                        log.Flush();
+                        return Result.Cancelled;
+                    }
+
+                    if (pick.Choice == AreaChoice.Drawn)
+                        session.UseArea(pick.Corners, pick.Method);
+                }
+
                 var window = new SpaceSeparatorWindow(session, uiDoc);
 
                 // Revit owns the dialog, so it stays in front of the main window and

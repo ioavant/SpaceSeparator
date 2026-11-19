@@ -32,11 +32,11 @@ namespace SpaceSeparator.Core
         /// and nowhere else.
         /// </summary>
         public static void LogSelection(DiagnosticLog log, IList<SelectedWall> walls,
-            SelectionScopeReport report, ScopeRegion area)
+            SelectionScopeReport report, bool wantsArea, double bandMin, double bandMax)
         {
             if (report == null) return;
 
-            log.Section("ОБЛАСТЬ ПО ВЫБРАННЫМ СТЕНАМ");
+            log.Section("ВЫБРАННЫЕ СТЕНЫ");
 
             if (report.LinkedSelectionUnavailable)
             {
@@ -62,17 +62,15 @@ namespace SpaceSeparator.Core
                     : string.Empty));
             log.Pair("Стен без габарита", report.NoExtents);
 
-            if (area == null)
+            if (!wantsArea)
             {
-                if (walls != null && walls.Count > 0)
-                    log.Line("  Габарит выбранных стен вырожден — область не построена, работаем по виду.");
-                else
-                    log.Line("  Стен в выборе нет — работаем по всему виду.");
+                log.Line("  Стен в выборе нет — диапазон поиска берём у вида, обводим весь вид.");
                 return;
             }
 
-            log.Pair("Область", area.Describe());
-            log.Pair("  углы", area.DescribeCorners());
+            log.Pair("Диапазон поиска по выбранным стенам",
+                DiagnosticLog.Mm(bandMin) + " … " + DiagnosticLog.Mm(bandMax) + " мм" +
+                " (вместо диапазона вида)");
 
             if (report.Rows.Count > 0)
             {
@@ -82,6 +80,21 @@ namespace SpaceSeparator.Core
                 if (walls != null && walls.Count > report.Rows.Count)
                     log.Line("    … и ещё " + (walls.Count - report.Rows.Count));
             }
+        }
+
+        /// <summary>The area the engineer drew, once they have.</summary>
+        public static void LogArea(DiagnosticLog log, ScopeRegion area)
+        {
+            log.Section("НАРИСОВАННАЯ ОБЛАСТЬ");
+
+            if (area == null)
+            {
+                log.Line("  Область не задана — обводим весь вид.");
+                return;
+            }
+
+            log.Pair("Область", area.Describe());
+            log.Pair("  углы", area.DescribeCorners());
         }
 
         public static void LogHeader(DiagnosticLog log, UIApplication uiApp,

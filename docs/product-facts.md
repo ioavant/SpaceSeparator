@@ -83,8 +83,9 @@ survive.
   switched from the window and applied as view overrides, so turning it off leaves
   the drawing as it was
 - Visibility judged the way the view judges it: view range, plan regions, the crop
-  region, and — selected before the run — a scope box, or just a few walls whose
-  combined extents mark out the area
+  region, and a scope box picked before the run
+- Or point at a wall instead: it sets the storey to search in, and you draw the
+  part of the plan to trace — a rectangle, or an outline of any shape
 - Minimum wall height, so stubs and offcuts of the storey above stay out of the
   outline
 - Your families and settings remembered between sessions
@@ -100,9 +101,10 @@ survive.
   it stands: a plan region's range inside that region's boundary, the view's own
   view range everywhere else.
 - A wall below the minimum height is skipped, as are walls outside the crop region
-  and outside the working area picked before the run — a scope box, or the combined
-  plan extents of the walls that were selected. Walls set the outline only: the
-  storey stays the one the view shows.
+  and outside the working area, when one was given.
+- With a wall selected before the run, the elevation range is that wall's own top
+  and bottom rather than the view range — which is what makes a split level or a
+  mezzanine come out right — and the plan area is the outline you drew.
 - Room-bounding is honoured by default; an element of the Walls category with no
   such parameter (an in-place family) is kept rather than silently dropped.
 - A grille cuts a line when it projects onto it within the snap distance — which
@@ -164,21 +166,23 @@ where a Space measured to a wall centre line is the wrong area.
 - Where one link is placed more than once, the links nested inside it are
   attributed to every placement, so ticking one placement also traces the other's
   nested links.
-- Setting the area by selecting walls **inside a link** needs Revit 2023 or newer:
-  earlier releases do not tell an add-in which element inside a link is selected.
+- Selecting a wall **inside a link** needs Revit 2023 or newer: earlier releases do
+  not tell an add-in which element inside a link is selected, only that the link is.
   Walls of the active model, and scope boxes, work in every supported version.
-- That area is the bounding rectangle of the selected walls, so a run can pull in a
-  wall that merely crosses the rectangle without belonging to the room.
+- The area is drawn corner by corner or as a dragged rectangle, with Revit's
+  snapping but without a rubber band between corners — the outline only becomes
+  visible once the window reports it.
 
 ## Version history
 
 ### 1.1.0
 
-- **Select walls to set the area.** Pick a few walls before running — in the
-  architect's link or in your own model — and only their part of the plan is
-  traced: their combined plan extents become the working area, the way a scope box
-  would define one. Faster than making a scope box, and it works inside a link,
-  where you cannot make one at all. The storey stays the view's.
+- **Point at a wall, draw the area.** Select a wall before running — in the
+  architect's link or in your own model — and the run follows it: the wall's own
+  top and bottom become the range the trace searches in, instead of the view
+  range, and you are asked to mark out how far across the plan to go. Drag a
+  rectangle, or click corner after corner for any shape. Nothing is drawn into
+  the model to do it.
 
 ### 1.0.1
 

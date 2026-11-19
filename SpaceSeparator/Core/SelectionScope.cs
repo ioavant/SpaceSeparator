@@ -47,26 +47,17 @@ namespace SpaceSeparator.Core
     }
 
     /// <summary>
-    /// Turns a selection of walls into a working area, the way a scope box would
-    /// define one: the combined plan extents of the selected walls become the
-    /// outline, and everything outside it is left alone.
+    /// Reads the walls the engineer selected before running — in the active model
+    /// or, the case this exists for, inside the architect's link.
     ///
-    /// It exists because picking a few walls is how an engineer actually says
-    /// "this bit of the floor" — faster than creating a scope box, and available in
-    /// the architect's link where you cannot create one at all.
-    ///
-    /// Only the plan area comes from the walls. The elevation range stays the
-    /// view's own: the user is standing on a plan of one storey and means that
-    /// storey, not the height the selected walls happen to span.
+    /// A selected wall answers the question the view cannot: which storey is meant.
+    /// Its own top and bottom become the elevation range the trace searches in,
+    /// instead of the view range, which on a split level or a mezzanine is the
+    /// thing that goes wrong. Where to trace across the plan is asked separately —
+    /// the engineer draws it (AreaPicker).
     /// </summary>
     public static class SelectionScope
     {
-        /// <summary>
-        /// An area thinner than this in plan is treated as unusable — a single
-        /// degenerate pick should not silently shrink the run to nothing.
-        /// </summary>
-        private const double MinimumSpan = 10.0 / 304.8;
-
         /// <summary>
         /// Walls among the selected elements, from the active model and from links.
         /// </summary>
@@ -157,32 +148,31 @@ namespace SpaceSeparator.Core
         }
 
         /// <summary>
-        /// The working area the selected walls describe: their combined plan
-        /// extents, carrying the view's own elevation range.
+        /// Elevation range to search in: top and bottom of the selected walls. This
+        /// is the half of the job the selection is for — the engineer points at a
+        /// wall of the storey they mean, and the trace stops guessing from the view
+        /// range.
         /// </summary>
-        public static ScopeRegion Area(IList<SelectedWall> walls, double bandMin, double bandMax)
+        public static bool Band(IList<SelectedWall> walls, out double min, out double max)
         {
-            if (walls == null || walls.Count == 0) return null;
+            min = 0;
+            max = 0;
+            if (walls == null || walls.Count == 0) return false;
 
-            double minX = walls.Min(w => w.MinX);
-            double minY = walls.Min(w => w.MinY);
-            double maxX = walls.Max(w => w.MaxX);
-            double maxY = walls.Max(w => w.MaxY);
+            min = walls.Min(w => w.MinZ);
+            max = walls.Max(w => w.MaxZ);
+            return max > min;
+        }
 
-            if (maxX - minX < MinimumSpan || maxY - minY < MinimumSpan) return null;
+        /// <summary>Where the selected walls live, for the area's name and the log.</summary>
+        public static string Origin(IList<SelectedWall> walls)
+        {
+            if (walls == null || walls.Count == 0) return "—";
 
             int linked = walls.Count(w => w.IsLinked);
-            string origin = linked == walls.Count ? "в связях"
+            return linked == walls.Count ? "в связях"
                 : linked == 0 ? "в этой модели"
                 : "в этой модели и в связях";
-
-            string name = walls.Count == 1
-                ? "Выбранная стена"
-                : "Выбранные стены (" + walls.Count + ")";
-
-            return ScopeRegion.FromExtents(name, minX, minY, maxX, maxY, bandMin, bandMax,
-                "габарит " + walls.Count + " выбранных стен " + origin +
-                "; отметки — диапазон вида", walls.Count);
         }
 
         private static bool IsWall(Element element)

@@ -111,20 +111,25 @@ namespace SpaceSeparator.Core
             // window can state it before anything is traced.
             ScopeBoxes = ScopeRegion.FromSelection(uiDoc.Document, _selection);
 
-            // No scope box, but walls picked instead: their combined plan extents
-            // become the area. Needs the view band first — the walls give the
-            // outline, the view keeps the storey.
+            // No scope box, but walls picked instead: they settle the storey, and
+            // the command asks for the plan area before the window opens.
             if (ScopeBoxes.Count == 0)
             {
                 SelectionReport = new SelectionScopeReport();
                 SelectedWalls = SelectionScope.SelectedWalls(uiDoc, SelectionReport);
 
-                SelectionArea = SelectionScope.Area(SelectedWalls, bandMin, bandMax);
-                if (SelectionArea != null) ScopeBoxes.Add(SelectionArea);
+                double wallMin, wallMax;
+                if (SelectionScope.Band(SelectedWalls, out wallMin, out wallMax))
+                {
+                    SelectionBandMin = wallMin;
+                    SelectionBandMax = wallMax;
+                    WantsArea = true;
+                }
             }
 
             TraceLog.LogHeader(log, uiApp, uiDoc.Document, view, bandMin, bandMax, OutputZ);
-            TraceLog.LogSelection(log, SelectedWalls, SelectionReport, SelectionArea);
+            TraceLog.LogSelection(log, SelectedWalls, SelectionReport,
+                WantsArea, SelectionBandMin, SelectionBandMax);
         }
 
         public Document Document { get { return _uiDoc.Document; } }
@@ -135,8 +140,43 @@ namespace SpaceSeparator.Core
         /// </summary>
         public List<ScopeRegion> ScopeBoxes { get; private set; }
 
-        /// <summary>The area worked out from selected walls, null when none were.</summary>
+        /// <summary>The area the engineer drew, null until they do.</summary>
         public ScopeRegion SelectionArea { get; private set; }
+
+        /// <summary>
+        /// True when walls were selected and the command should ask for an area
+        /// before opening the window.
+        /// </summary>
+        public bool WantsArea { get; private set; }
+
+        /// <summary>Elevation range of the selected walls — the storey to search in.</summary>
+        public double SelectionBandMin { get; private set; }
+        public double SelectionBandMax { get; private set; }
+
+        /// <summary>
+        /// Takes the area the engineer drew. The outline is theirs; the elevations
+        /// come from the walls they selected, which is what makes this different
+        /// from working off the view range.
+        /// </summary>
+        public void UseArea(IList<XYZ> corners, string method)
+        {
+            if (!WantsArea || corners == null || corners.Count < 3) return;
+
+            string name = "Нарисованная область";
+            string source = method + ", отметки по выбранным стенам " +
+                            SelectionScope.Origin(SelectedWalls) +
+                            " (" + DiagnosticLog.Mm(SelectionBandMin) + " … " +
+                            DiagnosticLog.Mm(SelectionBandMax) + " мм)";
+
+            SelectionArea = ScopeRegion.FromPolygon(name, corners,
+                SelectionBandMin, SelectionBandMax, source, SelectedWalls.Count);
+
+            if (SelectionArea == null) return;
+
+            ScopeBoxes.Add(SelectionArea);
+            TraceLog.LogArea(_log, SelectionArea);
+            _log.Flush();
+        }
 
         /// <summary>Walls the area was built from.</summary>
         public List<SelectedWall> SelectedWalls { get; private set; } = new List<SelectedWall>();

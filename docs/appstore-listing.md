@@ -40,7 +40,8 @@ Features:
 - Transfer-grille families cut a gap through both faces, with the width and snap distance you choose; pick the families from what is actually placed in the model
 - Edits, deletions and pins survive the next run; Rebuild all resets that journal, pinned lines excepted
 - Colour overlay by origin - built by the plugin, edited, drawn by hand, pinned - applied as view overrides, so switching it off leaves the drawing as it was
-- Visibility judged the way the view judges it: view range, plan regions, the crop region, and - picked before the run - a scope box or just a few walls whose combined extents mark out the area
+- Visibility judged the way the view judges it: view range, plan regions, the crop region, and a scope box picked before the run
+- Or point at a wall instead: it sets the storey to search in - its own top and bottom, not the view range - and you draw the part of the plan to trace
 - Minimum wall height, so stubs and offcuts of the storey above stay out of the outline
 - Your families and settings remembered between sessions
 - Diagnostic log with one row per wall and per grille, naming the filter that accepted or rejected each one
@@ -53,7 +54,7 @@ Revit 2022 - 2027.
 
 **Version Number:** 1.1.0
 
-**Version Description:** Select a few walls before running - in the architect's link or in your own model - and only their part of the plan is traced: their combined extents become the working area, the way a scope box would define one. Also carries the product icon on the ribbon and the colour overlay moved into the window. Traces the walls visible on a plan view with MEP space separation lines that follow the wall faces, from the active model and from the linked models you choose. Door and window openings are sealed, while transfer-grille families cut a gap so Spaces flow through the wall. Lines you edited, deleted or pinned survive the next run, with a Rebuild all switch to reset that journal. Includes a colour overlay showing where each line on the view came from, and a diagnostic log naming the filter that accepted or rejected every wall and grille. Ships as two assemblies in one installer: .NET Framework for Revit 2022-2024 and .NET 8 for Revit 2025-2027.
+**Version Description:** Point at a wall before running - in the architect's link or in your own model - and the run follows it: the wall's own top and bottom become the range the trace searches in, instead of the view range, and you mark out how far across the plan to go by dragging a rectangle or clicking an outline. Nothing is drawn into the model to do it. Also carries the product icon on the ribbon and the colour overlay moved into the window. Traces the walls visible on a plan view with MEP space separation lines that follow the wall faces, from the active model and from the linked models you choose. Door and window openings are sealed, while transfer-grille families cut a gap so Spaces flow through the wall. Lines you edited, deleted or pinned survive the next run, with a Rebuild all switch to reset that journal. Includes a colour overlay showing where each line on the view came from, and a diagnostic log naming the filter that accepted or rejected every wall and grille. Ships as two assemblies in one installer: .NET Framework for Revit 2022-2024 and .NET 8 for Revit 2025-2027.
 
 ## General Usage Instructions
 

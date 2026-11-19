@@ -122,10 +122,16 @@ namespace SpaceSeparator.UI
             if (area != null)
             {
                 int walls = _session.SelectedWalls.Count;
-                return "Area: " + walls + (walls == 1 ? " selected wall" : " selected walls") +
-                       " — " + Mm(area.MinX) + " × " + Mm(area.MinY) + " to " +
-                       Mm(area.MaxX) + " × " + Mm(area.MaxY) + " mm. Only this part is traced.";
+                return "Area: the outline you drew (" + area.Corners.Count + " corners), " +
+                       "searched between " + Mm(_session.SelectionBandMin) + " and " +
+                       Mm(_session.SelectionBandMax) + " mm — the height of the " +
+                       (walls == 1 ? "selected wall" : walls + " selected walls") +
+                       ", not the view range.";
             }
+
+            if (_session.WantsArea)
+                return "Area: the whole view — you chose not to draw one, so the " +
+                       "selected walls set nothing and the view range applies.";
 
             if (_session.ScopeBoxes.Count > 0)
                 return "Scope box: " + string.Join(", ", _session.ScopeBoxes.Select(s => s.Name));

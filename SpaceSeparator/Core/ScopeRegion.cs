@@ -67,9 +67,7 @@ namespace SpaceSeparator.Core
         }
 
         /// <summary>
-        /// A rectangular area from plain extents — how a selection of walls becomes
-        /// a working area. The elevations are supplied by the caller rather than
-        /// measured, because the storey is the view's, not the walls'.
+        /// A rectangular area from plain extents.
         /// </summary>
         public static ScopeRegion FromExtents(string name,
             double minX, double minY, double maxX, double maxY,
@@ -81,13 +79,30 @@ namespace SpaceSeparator.Core
                 new XYZ(maxX, maxY, 0), new XYZ(minX, maxY, 0)
             };
 
+            return FromPolygon(name, ring, minZ, maxZ, source, sourceElements);
+        }
+
+        /// <summary>
+        /// An area the user drew, with the elevations supplied by the caller.
+        ///
+        /// The corners are kept in the order they arrived, unlike the ring read off
+        /// a scope box: those come out of the geometry unsorted and have to be put
+        /// in order around their centroid, which would turn a concave outline the
+        /// user drew deliberately into something else.
+        /// </summary>
+        public static ScopeRegion FromPolygon(string name, IList<XYZ> corners,
+            double minZ, double maxZ, string source, int sourceElements)
+        {
+            if (corners == null || corners.Count < 3) return null;
+
+            var ring = corners.Select(p => new XYZ(p.X, p.Y, 0)).ToList();
+
             var region = new ScopeRegion
             {
                 Name = name,
                 MinZ = minZ,
                 MaxZ = maxZ,
                 Source = source,
-                Rotated = false,
                 DerivedFromSelection = true,
                 SourceElements = sourceElements,
                 Corners = ring,
@@ -95,6 +110,7 @@ namespace SpaceSeparator.Core
             };
 
             region.SetPlanExtents(ring);
+            region.Rotated = !IsAxisAligned(region.Segments);
             return region;
         }
 
