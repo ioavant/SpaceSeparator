@@ -26,6 +26,64 @@ namespace SpaceSeparator.Core
         /// </summary>
         private const double NearBandMargin = 3000.0 / 304.8;
 
+        /// <summary>
+        /// What the selection held and what area it produced. Written right after
+        /// the header, because "only part of the floor was traced" is answered here
+        /// and nowhere else.
+        /// </summary>
+        public static void LogSelection(DiagnosticLog log, IList<SelectedWall> walls,
+            SelectionScopeReport report, ScopeRegion area)
+        {
+            if (report == null) return;
+
+            log.Section("ОБЛАСТЬ ПО ВЫБРАННЫМ СТЕНАМ");
+
+            if (report.LinkedSelectionUnavailable)
+            {
+                log.Line("  В выборе связь, но Revit этой версии (до 2023) не сообщает,");
+                log.Line("  какой элемент внутри связи выбран — область по стенам недоступна.");
+                log.Line("  Обходной путь: scope box, либо стены активной модели.");
+                return;
+            }
+
+            if (report.LinkSelectedWholesale)
+            {
+                log.Line("  В выборе связь целиком, а не стены внутри неё.");
+                log.Line("  Чтобы задать область, выбери сами стены (Tab по элементу связи).");
+                return;
+            }
+
+            log.Pair("Выбрано стен", (walls != null ? walls.Count : 0));
+            log.Pair("  в активной модели", report.HostWalls);
+            log.Pair("  в связях", report.LinkedWalls);
+            log.Pair("Прочих элементов в выборе", report.OtherElements +
+                (report.IgnoredCategories.Count > 0
+                    ? " (" + string.Join(", ", report.IgnoredCategories) + " — не в счёт)"
+                    : string.Empty));
+            log.Pair("Стен без габарита", report.NoExtents);
+
+            if (area == null)
+            {
+                if (walls != null && walls.Count > 0)
+                    log.Line("  Габарит выбранных стен вырожден — область не построена, работаем по виду.");
+                else
+                    log.Line("  Стен в выборе нет — работаем по всему виду.");
+                return;
+            }
+
+            log.Pair("Область", area.Describe());
+            log.Pair("  углы", area.DescribeCorners());
+
+            if (report.Rows.Count > 0)
+            {
+                log.Blank();
+                log.Line("  Выбранные стены:");
+                foreach (string row in report.Rows) log.Line("    " + row);
+                if (walls != null && walls.Count > report.Rows.Count)
+                    log.Line("    … и ещё " + (walls.Count - report.Rows.Count));
+            }
+        }
+
         public static void LogHeader(DiagnosticLog log, UIApplication uiApp,
             Document doc, ViewPlan view, double bandMin, double bandMax, double outputZ)
         {
@@ -95,9 +153,7 @@ namespace SpaceSeparator.Core
             log.Line("  Действующие диапазоны (Plan Region перекрывают вид внутри своего контура):");
             foreach (ViewBand band in bands)
             {
-                log.Line("    " + (band.IsMain
-                        ? "View Range вида \"" + band.Name + "\""
-                        : "Plan Region " + band.Id + " \"" + band.Name + "\"") +
+                log.Line("    " + band.Label +
                     ": " + DiagnosticLog.Mm(band.Min) + " … " + DiagnosticLog.Mm(band.Max) + " мм" +
                     "  [" + band.RangeSource + "; контур: " + band.BoundarySource + "]");
             }
@@ -164,7 +220,7 @@ namespace SpaceSeparator.Core
                     ? options.LinkIds.Count + " шт.: " + string.Join(", ", options.LinkNames)
                     : options.LinkIds.Count + " шт."));
             log.Pair("Отброшено: вне выбранной области", report.OutsideSelectedRegion);
-            log.Pair("Scope box в выборе", options.ScopeBoxes.Count == 0
+            log.Pair("Рабочая область", options.ScopeBoxes.Count == 0
                 ? "нет"
                 : string.Join(", ", options.ScopeBoxes.Select(s => s.Name)));
             if (report.ProbesTruncated > 0)

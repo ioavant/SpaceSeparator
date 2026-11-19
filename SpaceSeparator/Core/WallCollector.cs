@@ -453,7 +453,7 @@ namespace SpaceSeparator.Core
         }
 
         /// <summary>Bounding box of the element mapped into host coordinates.</summary>
-        private static bool WorldExtents(Element element, Transform tf,
+        internal static bool WorldExtents(Element element, Transform tf,
             out double minX, out double minY, out double minZ,
             out double maxX, out double maxY, out double maxZ)
         {

@@ -19,7 +19,7 @@ each consumer styles this its own way.
 - **Name:** Space Separator
 - **Publisher:** Vixeldorf
 - **Category:** Revit add-in — MEP / HVAC, Space boundaries
-- **Current version:** 1.0.1
+- **Current version:** 1.1.0
 - **Platform:** Autodesk Revit 2022 through 2027 (Windows, 64-bit)
 - **Interface language:** English
 - **Website:** https://www.vixeldorf.com
@@ -83,7 +83,8 @@ survive.
   switched from the window and applied as view overrides, so turning it off leaves
   the drawing as it was
 - Visibility judged the way the view judges it: view range, plan regions, the crop
-  region, and a scope box selected before the run
+  region, and — selected before the run — a scope box, or just a few walls whose
+  combined extents mark out the area
 - Minimum wall height, so stubs and offcuts of the storey above stay out of the
   outline
 - Your families and settings remembered between sessions
@@ -99,7 +100,9 @@ survive.
   it stands: a plan region's range inside that region's boundary, the view's own
   view range everywhere else.
 - A wall below the minimum height is skipped, as are walls outside the crop region
-  and outside a scope box selected before the run.
+  and outside the working area picked before the run — a scope box, or the combined
+  plan extents of the walls that were selected. Walls set the outline only: the
+  storey stays the one the view shows.
 - Room-bounding is honoured by default; an element of the Walls category with no
   such parameter (an in-place family) is kept rather than silently dropped.
 - A grille cuts a line when it projects onto it within the snap distance — which
@@ -143,7 +146,7 @@ where a Space measured to a wall centre line is the wrong area.
   Separator*). Both assemblies and every manifest go; lines already drawn in your
   models stay where they are.
 
-## Known limitations (true as of 1.0.0)
+## Known limitations (true as of 1.1.0)
 
 - All the lines of one run share a single sketch plane, at the level elevation of
   the view. On a floor where walls start at different elevations they are still
@@ -161,8 +164,21 @@ where a Space measured to a wall centre line is the wrong area.
 - Where one link is placed more than once, the links nested inside it are
   attributed to every placement, so ticking one placement also traces the other's
   nested links.
+- Setting the area by selecting walls **inside a link** needs Revit 2023 or newer:
+  earlier releases do not tell an add-in which element inside a link is selected.
+  Walls of the active model, and scope boxes, work in every supported version.
+- That area is the bounding rectangle of the selected walls, so a run can pull in a
+  wall that merely crosses the rectangle without belonging to the room.
 
 ## Version history
+
+### 1.1.0
+
+- **Select walls to set the area.** Pick a few walls before running — in the
+  architect's link or in your own model — and only their part of the plan is
+  traced: their combined plan extents become the working area, the way a scope box
+  would define one. Faster than making a scope box, and it works inside a link,
+  where you cannot make one at all. The storey stays the view's.
 
 ### 1.0.1
 

@@ -108,9 +108,39 @@ namespace SpaceSeparator.UI
             ContextRange.Text = "View range: " + Mm(_session.ViewBandMin) +
                                 " … " + Mm(_session.ViewBandMax) + " mm";
 
-            ContextScope.Text = _session.ScopeBoxes.Count > 0
-                ? "Scope box: " + string.Join(", ", _session.ScopeBoxes.Select(s => s.Name))
-                : "Scope box: none picked — the whole view is traced";
+            ContextScope.Text = DescribeArea();
+        }
+
+        /// <summary>
+        /// Where the run is restricted to, said plainly: this is the setting the
+        /// user cannot change from the window, because it was made by what they had
+        /// selected when the command started.
+        /// </summary>
+        private string DescribeArea()
+        {
+            ScopeRegion area = _session.SelectionArea;
+            if (area != null)
+            {
+                int walls = _session.SelectedWalls.Count;
+                return "Area: " + walls + (walls == 1 ? " selected wall" : " selected walls") +
+                       " — " + Mm(area.MinX) + " × " + Mm(area.MinY) + " to " +
+                       Mm(area.MaxX) + " × " + Mm(area.MaxY) + " mm. Only this part is traced.";
+            }
+
+            if (_session.ScopeBoxes.Count > 0)
+                return "Scope box: " + string.Join(", ", _session.ScopeBoxes.Select(s => s.Name));
+
+            SelectionScopeReport report = _session.SelectionReport;
+
+            if (report.LinkSelectedWholesale)
+                return "Area: a link is selected as a whole. Select the walls inside it " +
+                       "(Tab) to trace only their part of the plan; the whole view is traced now.";
+
+            if (report.LinkedSelectionUnavailable)
+                return "Area: the whole view. This Revit cannot report which elements " +
+                       "inside a link are selected — use a scope box to narrow the run.";
+
+            return "Area: the whole view — select walls or a scope box first to narrow it.";
         }
 
         private void FillLinks()

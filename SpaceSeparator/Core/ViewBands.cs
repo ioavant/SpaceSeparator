@@ -202,14 +202,14 @@ namespace SpaceSeparator.Core
                     if (box.Segments == null || box.Segments.Count < 3 ||
                         double.IsNaN(box.MinZ) || box.MaxZ <= box.MinZ)
                     {
-                        report.Unreadable.Add("scope box \"" + box.Name +
-                            "\" не прочитался (" + box.Source + ")");
+                        report.Unreadable.Add((box.DerivedFromSelection ? "область" : "scope box") +
+                            " \"" + box.Name + "\" не прочиталась (" + box.Source + ")");
                         continue;
                     }
 
                     bands.Add(new ViewBand
                     {
-                        Kind = "Scope Box",
+                        Kind = box.DerivedFromSelection ? "Выбранные стены" : "Scope Box",
                         Name = box.Name,
                         IsMain = false,
                         IsSelected = true,
@@ -220,15 +220,20 @@ namespace SpaceSeparator.Core
                         MinY = box.MinY,
                         MaxX = box.MaxX,
                         MaxY = box.MaxY,
-                        RangeSource = "отметки scope box",
+                        RangeSource = box.DerivedFromSelection
+                            ? "диапазон вида (стены задают только контур)"
+                            : "отметки scope box",
                         BoundarySource = box.Source
                     });
 
                     report.Rows.Add(box.Describe());
-                    report.Details.Add("scope box \"" + box.Name + "\" углы: " +
-                                       box.DescribeCorners());
+                    report.Details.Add((box.DerivedFromSelection ? "область" : "scope box") +
+                                       " \"" + box.Name + "\" углы: " + box.DescribeCorners());
 
-                    if (box.Height > TallScopeBox)
+                    // The height note is about a scope box left at its default
+                    // extents; an area derived from a selection borrows the view's
+                    // range, so there is nothing to warn about.
+                    if (!box.DerivedFromSelection && box.Height > TallScopeBox)
                         report.Notes.Add("Scope box \"" + box.Name + "\" высотой " +
                             DiagnosticLog.Mm(box.Height) +
                             " мм — проверь, что это нужный этаж, а не габарит по умолчанию.");
@@ -239,7 +244,7 @@ namespace SpaceSeparator.Core
 
                 if (bands.Count > 0) return bands;
 
-                report.Unreadable.Add("ни один scope box не пригодился → работаем по виду");
+                report.Unreadable.Add("ни одна выбранная область не пригодилась → работаем по виду");
             }
 
             List<Element> selected = SelectedRegions(doc, selection);

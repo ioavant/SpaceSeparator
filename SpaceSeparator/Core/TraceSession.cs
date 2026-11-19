@@ -99,11 +99,6 @@ namespace SpaceSeparator.Core
             // region picked beforehand. Captured once, before the form takes over.
             _selection = uiDoc.Selection.GetElementIds();
 
-            // A scope box picked before the run defines the working area and the
-            // storey; a plan region can only give the area. Resolved here so the
-            // window can state it before anything is traced.
-            ScopeBoxes = ScopeRegion.FromSelection(uiDoc.Document, _selection);
-
             OutputZ = WallCollector.ModelElevation(view.GenLevel);
 
             double bandMin, bandMax;
@@ -111,13 +106,43 @@ namespace SpaceSeparator.Core
             ViewBandMin = bandMin;
             ViewBandMax = bandMax;
 
+            // A scope box picked before the run defines the working area and the
+            // storey; a plan region can only give the area. Resolved here so the
+            // window can state it before anything is traced.
+            ScopeBoxes = ScopeRegion.FromSelection(uiDoc.Document, _selection);
+
+            // No scope box, but walls picked instead: their combined plan extents
+            // become the area. Needs the view band first — the walls give the
+            // outline, the view keeps the storey.
+            if (ScopeBoxes.Count == 0)
+            {
+                SelectionReport = new SelectionScopeReport();
+                SelectedWalls = SelectionScope.SelectedWalls(uiDoc, SelectionReport);
+
+                SelectionArea = SelectionScope.Area(SelectedWalls, bandMin, bandMax);
+                if (SelectionArea != null) ScopeBoxes.Add(SelectionArea);
+            }
+
             TraceLog.LogHeader(log, uiApp, uiDoc.Document, view, bandMin, bandMax, OutputZ);
+            TraceLog.LogSelection(log, SelectedWalls, SelectionReport, SelectionArea);
         }
 
         public Document Document { get { return _uiDoc.Document; } }
 
-        /// <summary>Scope boxes the user had selected when the command started.</summary>
+        /// <summary>
+        /// Working areas the user had picked when the command started: the scope
+        /// boxes in the selection, or the one area derived from selected walls.
+        /// </summary>
         public List<ScopeRegion> ScopeBoxes { get; private set; }
+
+        /// <summary>The area worked out from selected walls, null when none were.</summary>
+        public ScopeRegion SelectionArea { get; private set; }
+
+        /// <summary>Walls the area was built from.</summary>
+        public List<SelectedWall> SelectedWalls { get; private set; } = new List<SelectedWall>();
+
+        /// <summary>What the selection held, for the window and the log.</summary>
+        public SelectionScopeReport SelectionReport { get; private set; } = new SelectionScopeReport();
 
         public ViewPlan View { get { return _view; } }
         public DiagnosticLog Log { get { return _log; } }

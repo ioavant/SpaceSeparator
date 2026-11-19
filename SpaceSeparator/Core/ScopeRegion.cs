@@ -45,6 +45,16 @@ namespace SpaceSeparator.Core
         /// <summary>True when the outline is not aligned to the model axes.</summary>
         public bool Rotated { get; private set; }
 
+        /// <summary>
+        /// True when the area was worked out from selected walls rather than read
+        /// off a scope box. Such a region restricts the plan area only — its
+        /// elevations are the view's, not an extent of its own.
+        /// </summary>
+        public bool DerivedFromSelection { get; private set; }
+
+        /// <summary>Walls the area was built from; 0 for a real scope box.</summary>
+        public int SourceElements { get; private set; }
+
         /// <summary>Corners of the plan outline, for the log.</summary>
         public List<XYZ> Corners { get; private set; } = new List<XYZ>();
 
@@ -54,6 +64,38 @@ namespace SpaceSeparator.Core
             {
                 return double.IsNaN(MinZ) || double.IsNaN(MaxZ) ? double.NaN : MaxZ - MinZ;
             }
+        }
+
+        /// <summary>
+        /// A rectangular area from plain extents — how a selection of walls becomes
+        /// a working area. The elevations are supplied by the caller rather than
+        /// measured, because the storey is the view's, not the walls'.
+        /// </summary>
+        public static ScopeRegion FromExtents(string name,
+            double minX, double minY, double maxX, double maxY,
+            double minZ, double maxZ, string source, int sourceElements)
+        {
+            var ring = new List<XYZ>
+            {
+                new XYZ(minX, minY, 0), new XYZ(maxX, minY, 0),
+                new XYZ(maxX, maxY, 0), new XYZ(minX, maxY, 0)
+            };
+
+            var region = new ScopeRegion
+            {
+                Name = name,
+                MinZ = minZ,
+                MaxZ = maxZ,
+                Source = source,
+                Rotated = false,
+                DerivedFromSelection = true,
+                SourceElements = sourceElements,
+                Corners = ring,
+                Segments = Ring(ring)
+            };
+
+            region.SetPlanExtents(ring);
+            return region;
         }
 
         public static ScopeRegion FromElement(Element element)
